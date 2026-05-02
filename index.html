@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXTREME SHOOTING ARENA | 極限射擊競技場</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: #000;
+            color: #00ffff;
+            overflow-x: hidden;
+            line-height: 1.4;
+        }
+
+        /* 全局霓虹發光效果 */
+        @keyframes neon-glow {
+            0%, 100% { text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 20px #00ffff; }
+            50% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        @keyframes weapon-rotate {
+            0% { transform: rotateY(0deg) rotateX(0deg); }
+            100% { transform: rotateY(360deg) rotateX(15deg); }
+        }
+
+        @keyframes fire {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+
+        /* 背景粒子效果 */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border-radius: 50%;
+            animation: particle-float 6s infinite linear;
+        }
+
+        @keyframes particle-float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10vw;
+            position: relative;
+            background: radial-gradient(circle at 20% 80%, #1a0d2e 0%, #000 50%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(0,255,255,0.1) 50%, transparent 100%);
+            animation: scanline 3s infinite linear;
+            z-index: 2;
+        }
+
+        .hero-content {
+            z-index: 3;
+            max-width: 50%;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 10rem);
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            animation: neon-glow 2s ease-in-out infinite alternate, glitch 0.3s infinite;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            color: #00ff88;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-subtitle span {
+            display: block;
+            animation: neon-glow 3s ease-in-out infinite alternate;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: 2px solid #00ffff;
+            background: transparent;
+            color: #00ffff;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-btn:hover::before {
+            left: 100%;
+        }
+
+        .cta-btn:hover {
+            background: #00ffff;
+            color: #000;
+            box-shadow: 0 0 30px #00ffff;
+            transform: translateY(-3px);
+        }
+
+        .hero-visual {
+            z-index: 3;
+            width: 45%;
+            height: 80vh;
+            background: linear-gradient(45deg, #ff0080, #00ffff);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 0 100px rgba(0,255,255,0.5);
+            animation: weapon-rotate 20s infinite linear;
+        }
+
+        .hero-visual::before {
+            content: 'WEAPON SYSTEM LOADED';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 0.8rem;
+            color: #00ff88;
+            font-weight: 700;
+        }
+
+        /* Section通用样式 */
+        .section {
+            padding: 8rem 10vw 6rem;
+            position: relative;
+            background: linear-gradient(180deg, #000 0%, #1a0d2e 50%, #000 100%);
+        }
+
+        .section-title {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: neon-glow 2s ease-in-out infinite alternate;
+        }
+
+        /* 武器卡片 */
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .weapon-card {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border: 2px solid #00ffff;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .weapon-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ff88, #00ffff);
+            background-size: 300% 100%;
+            animation: neon-glow 2s ease-in-out infinite alternate;
+        }
+
+        .weapon-card:hover {
+            transform: translateY(-20px) rotateY(10deg);
+            box-shadow: 0 30px 60px rgba(0,255,255,0.4);
+            border-color: #ff00ff;
+        }
+
+        .weapon-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(45deg, #ff0080, #00ffff);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,255,255,0.6);
+        }
+
+        .weapon-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00ffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .weapon-stats {
+            color: #00ff88;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* 競技模式 */
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .mode-card {
+            background: rgba(0,255,255,0.1);
+            border: 1px solid #00ffff;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .mode-card:hover {
+            background: rgba(0,255,255,0.2);
+            transform: scale(1.05);
+        }
+
+        .mode-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: #ff0080;
+            border-radius: 50%;
+        }
+
+        /* 地圖卡片 */
+        .maps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .map-card {
+            height: 300px;
+            background: linear-gradient(45deg, #16213e, #1a1a2e);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .map-card:hover {
+            border-color: #00ffff;
+            box-shadow: 0 20px 50px rgba(0,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        .map-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 2rem;
+            color: #00ffff;
+        }
+
+        /* 電競區 */
+        .esports-section {
+            background: radial-gradient(circle, #1a0d2e 0%, #000 70%);
+        }
+
+        .tournament-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .trophy-card {
+            background: linear-gradient(145deg, #b21f1f, #fd1d1d);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        /* HUD數據面板 */
+        .hud-panel {
+            background: rgba(0,255,255,0.05);
+            border: 1px solid #00ffff;
+            border-radius: 15px;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: #00ff88;
+        }
+
+        .stat-bar {
+            width: 60%;
+            height: 8px;
+            background: rgba(0,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #00ff88);
+            border-radius: 4px;
+            transition: width 2s ease;
+        }
+
+        /* 高光集錦 */
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .highlight-card {
+            height: 250px;
+            background: linear-gradient(45deg, #ff0080, #16213e);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .highlight-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(255,0,128,0.4);
+        }
+
+        .highlight-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            padding: 1.5rem;
+            color: #fff;
+        }
+
+        /* 語錄區 */
+        .quotes-section {
+            text-align: center;
+            padding: 6rem 10vw;
+        }
+
+        .quote {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-style: italic;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: neon-glow 3s ease-in-out infinite alternate;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a2e;
+            padding: 3rem 10vw 2rem;
+            text-align: center;
+            border-top: 2px solid #00ffff;
+        }
+
+        .footer-cta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 0 5vw;
+            }
+
+            .hero-content {
+                max-width: 100%;
+                margin-bottom: 2rem;
+            }
+
+            .hero-visual {
+                width: 80%;
+                height: 40vh;
+            }
+
+            .cta-buttons {
+                justify-content: center;
+            }
+
+            .section {
+                padding: 4rem 5vw 3rem;
+            }
+
+            .section-title {
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* 滾動觸發動畫 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 計數器動畫 */
+        .counter {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <canvas id="particles"></canvas>
+
+    <!-- Hero Section -->
+    <section class="hero fade-in">
+        <div class="hero-content">
+            <h1 class="hero-title">EXTREME SHOOTING ARENA</h1>
+            <div class="hero-subtitle">
+                <span>極限射擊競技場</span>
+                <span>ESA 2026</span>
+                <span>人類最後戰場 | 0.01秒決定生死 | 未來武器的試煉場</span>
+            </div>
+            <div class="cta-buttons">
+                <button class="cta-btn">立即參戰</button>
+                <button class="cta-btn">武器庫開啟</button>
+                <button class="cta-btn">加入電競</button>
+            </div>
+        </div>
+        <div class="hero-visual"></div>
+    </section>
+
+    <!-- 武器系統 -->
+    <section class="section fade-in">
+        <h2 class="section-title">WEAPON SYSTEM</h2>
+        <div class="weapons-grid">
+            <div class="weapon-card">
+                <div class="weapon-icon"></div>
+                <div class="weapon-name">電磁AK-47</div>
+                <div class="weapon-stats">傷害: 9999 | 初速: 1200m/s | 穿甲: 100%</div>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon"></div>
+                <div class="weapon-name">鐳射衝鋒槍</div>
+                <div class="weapon-stats">射速: 1500RPM | 熱能: 85% | 連射: ∞</div>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon"></div>
+                <div class="weapon-name">納米狙擊槍</div>
+                <div class="weapon-stats">射程: 5KM | 精度: 99.9% | 穿透: 全圖</div>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon"></div>
+                <div class="weapon-name">隱形匕首</div>
+                <div class="weapon-stats">暴擊: 10000 | 隱匿: 100% | 瞬殺: 一擊</div>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon"></div>
+                <div class="weapon-name">戰術無人機</div>
+                <div class="weapon-stats">偵測: 全圖 | 導彈: 12發 | 自主AI: Lv5</div>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon"></div>
+                <div class="weapon-name">量子榴彈</div>
+                <div class="weapon-stats">爆炸半徑: 50M | 能量波: 穿牆 | 減CD: 80%</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 競技模式 -->
+    <section class="section fade-in" style="background: radial-gradient(circle at center, #0d1b2a 0%, #000 70%);">
+        <h2 class="section-title">COMPETITIVE MODES</h2>
+        <div class="modes-grid">
+            <div class="mode-card">
+                <div class="mode-icon"></div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">死亡競賽</div>
+                <div>20玩家 | 最後存活 | 純槍戰</div>
+            </div>
+            <div class="mode-card">
+                <div class="mode-icon"></div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">團隊佔領</div>
+                <div>10v10 | 據點戰 | 戰術配合</div>
+            </div>
+            <div class="mode-card">
+                <div class="mode-icon"></div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">爆破模式</div>
+                <div>5v5 | C4爆破 | 高壓對抗</div>
+            </div>
+            <div class="mode-card">
+                <div class="mode-icon"></div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">生存挑戰</div>
+                <div>無限波 | 武器升級 | 極限耐力</div>
+            </div>
+            <div class="mode-card">
+                <div class="mode-icon"></div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem;">最終王者</div>
+                <div>100玩家 | 安全區 | 電競王座</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 戰場地圖 -->
+    <section class="section fade-in">
+        <h2 class="section-title">BATTLEFIELD MAPS</h2>
+        <div class="maps-grid">
+            <div class="map-card">
+                <div class="map-overlay">
+                    <h3>未來東京廢墟</h3>
+                    <p>摩天大樓崩塌 | 霓虹街道 | 高空狙擊點</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-overlay">
+                    <h3>太空站崩壞</h3>
+                    <p>失重戰鬥 | 零重力跳躍 | 太空爆炸</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-overlay">
+                    <h3>地下實驗室</h3>
+                    <p>狹窄通道 | 毒氣區 | 實驗陷阱</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-overlay">
+                    <h3>極地要塞</h3>
+                    <p>冰雪滑行 | 極寒減速 | 雪崩破壞</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-overlay">
+                    <h3>虛擬競技場</h3>
+                    <p>全息環境 | 即時變換 | 無限可能</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 電競錦標賽 -->
+    <section class="section esports-section fade-in">
+        <h2 class="section-title" style="color: #ffd700;">ESPORTS TOURNAMENT</h2>
+        <div class="tournament-grid">
+            <div class="trophy-card">
+                <h3 style="color: #ffd700;">世界冠軍</h3>
+                <p style="color: #fff;">Quantum Force</p>
+                <div style="font-size: 2rem; margin: 1rem 0;">🥇</div>
+            </div>
+            <div class="trophy-card">
+                <h3 style="color: #ffd700;">擊殺王</h3>
+                <p style="color: #fff;">LegendKiller</p>
+                <div class="counter" data-target="5289">0</div>
+                <small>Kills</small>
+            </div>
+            <div class="trophy-card">
+                <h3 style="color: #ffd700;">MVP時刻</h3>
+                <p style="color: #fff;">1v5團滅神跡</p>
+                <div style="font-size: 2rem; margin: 1rem 0;">⭐⭐⭐⭐⭐</div>
+            </div>
+            <div class="trophy-card">
+                <h3 style="color: #ffd700;">賽事倒數</h3>
+                <div style="font-size: 3rem; color: #00ff88;">3天 12時</div>
+                <button class="cta-btn" style="margin-top: 1rem;">觀看直播</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 玩家數據面板 -->
+    <section class="section fade-in">
+        <h2 class="section-title">PLAYER DASHBOARD</h2>
+        <div class="hud-panel">
+            <div class="stat-row">
+                <span>K/D比</span>
+                <span class="counter" data-target="8.47">0.00</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: 84.7%"></div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <span>頭槍率</span>
+                <span class="counter" data-target="67.3%">0%</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: 67.3%"></div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <span>移動速度</span>
+                <span class="counter" data-target="428">0</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: 92%"></div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <span>武器熟練</span>
+                <span class="counter" data-target="97.8%">0%</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" style="width: 97.8%"></div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <div style="font-size: 1.5rem; color: #ffd700;">戰神等級: DIAMOND ★★★★</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 高光擊殺集錦 -->
+    <section class="section fade-in">
+        <h2 class="section-title">KILL HIGHLIGHTS</h2>
+        <div class="highlights-grid">
+            <div class="highlight-card">
+                <div class="highlight-overlay">
+                    <h3>1v5團滅</h3>
+                    <p>電磁AK連殺五人 | 35秒神跡</p>
+                </div>
+            </div>
+            <div class="highlight-card">
+                <div class="highlight-overlay">
+                    <h3>3KM超遠狙擊</h3>
+                    <p>納米狙擊一槍穿三 | 世界紀錄</p>
+                </div>
+            </div>
+            <div class="highlight-card">
+                <div class="highlight-overlay">
+                    <h3>背後刀戰</h3>
+                    <p>隱形匕首瞬殺三神 | 無聲獵殺</p>
+                </div>
+            </div>
+            <div class="highlight-card">
+                <div class="highlight-overlay">
+                    <h3>空中連殺</h3>
+                    <p>無人機導彈全場秀 | 12殺表演</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心語錄 -->
+    <section class="quotes-section fade-in">
+        <div class="quote">"瞄準心臟，扣動扳機。生存即勝利。"</div>
+        <div class="quote">"電競即戰爭，武器即信仰。"</div>
+        <div class="quote">"戰場上沒有仁慈，只有勝者。"</div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer fade-in">
+        <div class="footer-cta">
+            <button class="cta-btn">立即下載</button>
+            <button class="cta-btn">加入Discord</button>
+            <button class="cta-btn">觀看直播</button>
+            <button class="cta-btn">成為職業選手</button>
+        </div>
+        <div style="color: #666; margin-top: 2rem;">
+            © 2026 Extreme Shooting Arena. All rights reserved. | 隱私政策 | 使用條款
+        </div>
+    </footer>
+
+    <script>
+        // 粒子系統
+        function createParticles() {
+            const canvas = document.getElementById('particles');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            function drawParticle() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                for (let i = 0; i < 50; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const size = Math.random() * 3 + 1;
+                    const brightness = Math.random() * 0.5 + 0.5;
+                    
+                    const gradient = ctx.createRadialGradient(x, y, 0, x, y, size);
+                    gradient.addColorStop(0, `rgba(0, 255, 255, ${brightness})`);
+                    gradient.addColorStop(1, 'rgba(0, 255, 255, 0)');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                requestAnimationFrame(drawParticle);
+            }
+            drawParticle();
+        }
+
+        // 滾動觸發動畫
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(element => {
+                const rect = element.getBoundingClientRect();
+                const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+                
+                if (isVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        // 計數器動畫
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const increment = target / 100;
+                let current = 0;
+                
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.textContent = current < target ? current.toFixed(1) : target.toFixed(1);
+                        requestAnimationFrame(updateCounter);
+                    }
+                };
+                
+                // 只在滾動到元素時觸發
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCounter();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+                observer.observe(counter);
+            });
+        }
+
+        // 武器卡hover特效
+        document.querySelectorAll('.weapon-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const icon = this.querySelector('.weapon-icon');
+                icon.style.animation = 'weapon-rotate 2s ease-in-out infinite, fire 0.5s ease-in-out';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                const icon = this.querySelector('.weapon-icon');
+                icon.style.animation = '';
+            });
+        });
+
+        // CTA按鈕點擊效果
+        document.querySelectorAll('.cta-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+
+        // 初始化
+        window.addEventListener('load', () => {
+            createParticles();
+            handleScrollAnimations();
+            animateCounters();
+            window.addEventListener('scroll', handleScrollAnimations);
+        });
+
+        // 響應式Canvas
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('particles');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
